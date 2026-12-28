@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7c4d7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meu Calendário">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Meu calendário até a prova</title>
+<meta name="claude:search" content="Calendário de estudos de janeiro a março de 2027 até a prova de Analista-Tributário da Receita Federal. Cada dia tem uma cor conforme as aulas e mostra horários, matérias em pomodoros e um botão para marcar o dia como cumprido.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff5f8;--card:#ffffff;--ink:#592b42;--soft:#95677d;--line:#f1d6e1;--a:#f8c9dc;--b:#f3a9c7;--f:#f8d5e4;--l:#fce8ef;--n:#eec4d8;--s:#f7dce8;--d:#f4edf1;--x:#b94f7c;--xi:#fff}
+
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#ffe4ee 0%,var(--bg) 48%,#fff8fb 100%);color:var(--ink);font:15px/1.45 'Bricolage Grotesque',system-ui,sans-serif;min-height:100vh}
+main{max-width:640px;margin:auto;padding:24px 14px 32px}
+h1{font-size:28px;margin:0;color:#a63f6c;letter-spacing:-.5px}p{margin:4px 0;color:var(--soft)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+nav{display:flex;gap:6px;margin:16px 0 8px}nav button{flex:1;padding:8px}
+nav button[aria-pressed=true]{background:var(--x);color:var(--xi);border-color:var(--x);box-shadow:0 3px 10px #b94f7c30}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.g b{text-align:center;font-size:12px;color:var(--soft)}
+.g button{min-height:54px;padding:4px 0;border:2px solid transparent;border-radius:10px;box-shadow:0 1px 3px #7a365015}
+.g button small{display:block;font-size:11px}
+.g button.sel{border-color:#9e3e69;box-shadow:0 0 0 2px #f4b8d0}
+.a{background:var(--a)!important}.b{background:var(--b)!important}.f{background:var(--f)!important}.l{background:var(--l)!important}.n{background:var(--n)!important}.s{background:var(--s)!important}.d{background:var(--d)!important}.x{background:var(--x)!important;color:var(--xi)!important}
+ul.k{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:13px}ul.k li{padding:2px 8px;border-radius:6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 8px 24px #8e456015}
+h2{font-size:19px;margin:0 0 6px}
+dl{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;margin:10px 0}dt{font-weight:700;font-variant-numeric:tabular-nums}dd{margin:0}
+#ok{width:100%;padding:12px;background:#b94f7c;color:#fff;border:0;border-radius:12px;font-weight:700}
+button{transition:transform .12s ease,box-shadow .12s ease}
+button:active{transform:scale(.98)}
+@media(min-width:520px){main{padding-top:32px}.g{gap:7px}.g button{min-height:62px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Até a prova: 21 de março</h1>
+<p id="count"></p>
+<nav id="nav"></nav>
+<div class="g" id="grid"></div>
+<ul class="k"><li class="a">Chinês</li><li class="b">Chinês e faculdade</li><li class="f">Faculdade intensiva</li><li class="l">Sem aulas</li><li class="n">Aulas regulares</li><li class="s">Sábado</li><li class="d">Descanso</li></ul>
+<section aria-live="polite"><h2 id="t"></h2><p id="info"></p><dl id="dl"></dl><button id="ok"></button></section>
+</main>
+<script>
+const W=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],M=['Janeiro','Fevereiro','Março'];
+const SUB=[,['Leg. Tributária','Contabilidade','Português'],['Leg. Aduaneira','Dir. Trib. e Prev.','Raciocínio Lógico'],['Dir. Trib. e Prev.','Leg. Tributária','Direito/Adm.'],['Contabilidade','Leg. Aduaneira','Fluência em Dados'],['Leg. Tributária','Dir. Trib. e Prev.','Direito/Adm. e Inglês']];
+const marks={'0-5':'Último dia para pedir isenção da taxa','1-4':'Último dia de inscrição','1-5':'Último dia para pagar a taxa','2-15':'Saem os locais de prova'};
+const morning=s=>[['4h30','Acordar'],['4h50–6h45','4 P: '+s],['8h–14h','Estágio']];
+function day(dt){
+const m=dt.getMonth(),d=dt.getDate(),w=dt.getDay(),n=m*100+d;
+if(m==2&&d==21)return['x','Dia da prova. Leve documento e caneta conforme o edital.',[['Manhã','Café sem pressa e saída com antecedência']]];
+if(m==2&&d==20)return['s','Véspera: descanso e revisão bem leve.',[['Manhã','Caderno de erros, no máximo 2 P'],['Tarde','Separar documento e conferir o local'],['22h','Dormir']]];
+if(n<4)return['d','Preparação: inscrição, material e calendário.',[['Livre','1h de TCC e organizar o material']]];
+if(w==0)return['d','Descanso.',[['Livre','1h de leitura do TCC']]];
+if(w==6){if(n<23)return['s','Sábado: 10 P.',[['6h30','Acordar'],['7h30–9h25','4 P: Leg. Aduaneira e Contabilidade'],['9h45–11h40','4 P: Direito/Adm., Inglês e Português'],['14h–14h55','2 P: Raciocínio e Fluência'],['15h15–16h15','TCC'],['21h30','Dormir']]];
+return['s','Sábado com reunião: 10 P à tarde.',[['9h–12h','Reunião'],['12h–13h30','Almoço e descanso'],['13h30–15h25','4 P: Leg. Aduaneira e Contabilidade'],['15h45–17h40','4 P: Direito/Adm., Inglês e Português'],['18h–18h55','2 P: Raciocínio e Fluência'],['19h15–20h15','TCC'],['21h30','Dormir']]];}
+const[x,y,z]=SUB[w];
+if(m==2&&d>=15)return['n','Semana da prova: menos carga e 8h de sono.',[['6h30','Acordar'],['8h–14h','Estágio'],['14h45–16h40','4 P: revisão e caderno de erros'],['16h50–17h50','TCC'],['18h30–21h30','Faculdade'],['22h30','Dormir']]];
+let r=morning(x),c,i;
+if(n>=7&&n<=22){
+ if(w<5&&n<=21){c='b';i='Dia cheio: só o bloco da manhã.';r.push(['14h20–15h20','TCC'],['15h30–17h30','Chinês']);}
+ else{c='f';i='Faculdade à noite.';r.push(['14h45–15h45','TCC'],['16h–16h55','2 P: '+y]);}
+ r.push(['18h–22h','Faculdade'],['23h','Dormir']);
+}else if(n<=28){c='a';i=w==5?'':'Chinês à tarde.';r.push(['15h30–17h30','Chinês'],['19h–19h55','2 P: '+y],['20h–21h','TCC'],['21h30','Dormir']);}
+else if(m==0||(m==1&&d<22)){c='l';i='Sem aulas: é o período para avançar mais.';r.push(['15h–16h55','4 P: '+y+' e '+z],['17h15–18h15','TCC'],['18h30–20h25','4 P: questões da FGV e erros'],['21h30','Dormir']);}
+else{c='n';i='Aulas regulares da faculdade.';r.push(['14h45–16h40','4 P: '+y+' e '+z],['16h50–17h50','TCC'],['18h30–21h30','Faculdade'],['23h','Dormir']);}
+return[c,i,r];
+}
+const WEEK=['Patrimônio, imunidades, IR e jurisdição aduaneira','Balancete, fato gerador, IRPF e controle de veículos','Mercadorias, responsabilidade, lucro real e importação','Depreciação, crédito tributário, lucro presumido e exportação','Provisões, processo fiscal, CSLL/PIS/Cofins e regimes especiais','Patrimônio líquido, Seguridade, CBS e áreas especiais','Demonstrações, custeio, IPI/IS/IOF e tributos no comércio exterior','DFC e DVA, ilícitos, Simples/ITR/CIDE e infrações','Simulado completo e correção dos erros','Simulado, lei seca e revisão','Revisão leve'];
+const $=id=>document.getElementById(id),K='cal-rfb-2027';
+let done={};try{done=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const now=new Date(),end=new Date(2027,2,21);
+let sel=now>=new Date(2027,0,1)&&now<=end?new Date(now.getFullYear(),now.getMonth(),now.getDate()):new Date(2027,0,4),mon=sel.getMonth();
+const key=d=>d.getMonth()+'-'+d.getDate();
+function draw(){
+const left=Math.ceil((end-now)/864e5);$('count').textContent=(left>0?'Faltam '+left+' dias. ':'')+'Dias cumpridos: '+Object.keys(done).length+'. Toque em um dia para ver o horário.';
+$('nav').innerHTML='';M.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i==mon);b.onclick=()=>{mon=i;sel=new Date(2027,i,1);draw()};$('nav').append(b)});
+const g=$('grid');g.innerHTML=['D','S','T','Q','Q','S','S'].map(x=>'<b>'+x+'</b>').join('')+'<span></span>'.repeat(new Date(2027,mon,1).getDay());
+const last=mon==2?21:new Date(2027,mon+1,0).getDate();
+for(let d=1;d<=last;d++){const dt=new Date(2027,mon,d),b=document.createElement('button');b.className=day(dt)[0]+(key(dt)==key(sel)?' sel':'');b.innerHTML=d+'<small>'+(done[key(dt)]?'✓':marks[key(dt)]?'!':'&nbsp;')+'</small>';b.setAttribute('aria-label',d+' de '+M[mon]);b.onclick=()=>{sel=dt;draw()};g.append(b)}
+const[c,i,r]=day(sel),k=key(sel),wk=Math.floor((sel-new Date(2027,0,4))/6048e5);
+$('t').textContent=W[sel.getDay()]+', '+sel.getDate()+' de '+M[sel.getMonth()].toLowerCase();
+$('info').textContent=[marks[k],i,WEEK[wk]&&'Semana '+(wk+1)+': '+WEEK[wk]+'.',sel.getDay()==5&&wk>=3&&wk<8?'Sexta: faça também uma discursiva no lugar de Dir. Tributário (ou no sábado, se não houver bloco hoje).':''].filter(Boolean).join(' ');
+$('dl').innerHTML=r.map(a=>'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>').join('');
+$('ok').textContent=done[k]?'Desmarcar dia':'Marcar dia como cumprido';
+$('ok').onclick=()=>{done[k]?delete done[k]:done[k]=1;try{localStorage.setItem(K,JSON.stringify(done))}catch(e){}draw()};
+}
+draw();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
